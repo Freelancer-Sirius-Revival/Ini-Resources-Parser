@@ -9,7 +9,7 @@ uses
   SysUtils,
   UPlaceholderReplacerCommons;
 
-function GetShieldGeneratorPlaceholderReplacers: TPlaceholderReplacerArray;    
+function GetShieldGeneratorPlaceholderReplacers: TPlaceholderReplacerArray;
 function GetShieldClassHandle(const ShieldHardpointType: String): String;
 
 implementation
@@ -54,7 +54,20 @@ end;
 function CapacityReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 begin
   Result := ParseFloatStringToNumberString(FindKeyValue(FileStrings, BlockBeginLineNumber, BlockEndLineNumber, 'max_capacity'));
-end;         
+end;
+
+function EffectiveCapacityReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
+var
+  Threshold: Single;
+  Capacity: Single;
+begin    
+  Result := '';
+  if TryStrToFloat(FindKeyValue(FileStrings, BlockBeginLineNumber, BlockEndLineNumber, 'offline_threshold'), Threshold) and
+     TryStrToFloat(FindKeyValue(FileStrings, BlockBeginLineNumber, BlockEndLineNumber, 'max_capacity'), Capacity) then
+  begin
+    Result := (Capacity * (1 - Threshold)).ToString(TFloatFormat.ffNumber, 0, 2).TrimRight('0').TrimRight('.');
+  end;
+end;
 
 function ConstantPowerUsageReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 begin
@@ -76,11 +89,11 @@ begin
   if TryStrToFloat(Threshold, ParsedThreshold) then
     Result := ParseFloatStringToNumberString((ParsedThreshold * 100).ToString);
 end;
-            
+
 function RebuildPowerUsageReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 begin
   Result := ParseFloatStringToNumberString(FindKeyValue(FileStrings, BlockBeginLineNumber, BlockEndLineNumber, 'rebuild_power_draw'));
-end;       
+end;
 
 function TypeReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 begin
@@ -109,24 +122,24 @@ begin
   Result[2].Replacer := @RegenerationReplacer;
 
   Result[3].Placeholder := '$capacity';
-  Result[3].Replacer := @CapacityReplacer;  
+  Result[3].Replacer := @CapacityReplacer;
 
-  Result[4].Placeholder := '$constantPowerUsage';
-  Result[4].Replacer := @ConstantPowerUsageReplacer;
+  Result[4].Placeholder := '$effectiveCapacity';
+  Result[4].Replacer := @EffectiveCapacityReplacer;
 
-  Result[5].Placeholder := '$rebuildTime';
-  Result[5].Replacer := @RebuildTimeReplacer;   
+  Result[5].Placeholder := '$constantPowerUsage';
+  Result[5].Replacer := @ConstantPowerUsageReplacer;
 
-  Result[6].Placeholder := '$rebuildThreshold';
+  Result[6].Placeholder := '$rebuildTime';
   Result[6].Replacer := @RebuildTimeReplacer;
 
   Result[7].Placeholder := '$rebuildPowerUsage';
   Result[7].Replacer := @RebuildPowerUsageReplacer;
-                                                         
+
   Result[8].Placeholder := '$type';
   Result[8].Replacer := @TypeReplacer;
-                              
-  Result[9] := GetHitpointsReplacer;       
+
+  Result[9] := GetHitpointsReplacer;
   Result[10] := GetExplosionHitpointsReplacer;
   Result[11] := GetMassReplacer;
   Result[12] := GetVolumeReplacer;
