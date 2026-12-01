@@ -85,7 +85,7 @@ end;
 function GetMunitionPlaceholderReplacers: TPlaceholderReplacerArray;
 begin
   Result := nil;
-  SetLength(Result, 16);
+  SetLength(Result, 17);
 
   Result[0].Placeholder := '$topSpeed';
   Result[0].Replacer := @TopSpeedReplacer;
@@ -126,9 +126,10 @@ begin
   Result[12].Placeholder := '$ammoLimit';
   Result[12].Replacer := @AmmoLimitReplacer;
 
-  Result[13] := GetHitpointsReplacer;
-  Result[14] := GetMassReplacer;
-  Result[15] := GetVolumeReplacer;
+  Result[13] := GetHitpointsReplacer;      
+  Result[14] := GetExplosionHitpointsReplacer;
+  Result[15] := GetMassReplacer;
+  Result[16] := GetVolumeReplacer;
 end;
 
 end.

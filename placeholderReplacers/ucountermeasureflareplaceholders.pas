@@ -45,7 +45,7 @@ end;
 function GetCounterMeasureFlarePlaceholderReplacers: TPlaceholderReplacerArray;
 begin
   Result := nil;
-  SetLength(Result, 8);
+  SetLength(Result, 9);
 
   Result[0].Placeholder := '$range';
   Result[0].Replacer := @RangeReplacer;
@@ -62,9 +62,10 @@ begin
   Result[4].Placeholder := '$refillDelay';
   Result[4].Replacer := @RefillDelayReplacer;
 
-  Result[5] := GetHitpointsReplacer;
-  Result[6] := GetMassReplacer;
-  Result[7] := GetVolumeReplacer;
+  Result[5] := GetHitpointsReplacer;  
+  Result[6] := GetExplosionHitpointsReplacer;
+  Result[7] := GetMassReplacer;
+  Result[8] := GetVolumeReplacer;
 end;
 
 end.

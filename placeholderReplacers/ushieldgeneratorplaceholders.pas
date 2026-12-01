@@ -97,7 +97,7 @@ end;
 function GetShieldGeneratorPlaceholderReplacers: TPlaceholderReplacerArray;
 begin
   Result := nil;
-  SetLength(Result, 12);
+  SetLength(Result, 13);
 
   Result[0].Placeholder := '$classLong';
   Result[0].Replacer := @LongClassReplacer;
@@ -126,9 +126,10 @@ begin
   Result[8].Placeholder := '$type';
   Result[8].Replacer := @TypeReplacer;
                               
-  Result[9] := GetHitpointsReplacer;
-  Result[10] := GetMassReplacer;
-  Result[11] := GetVolumeReplacer;
+  Result[9] := GetHitpointsReplacer;       
+  Result[10] := GetExplosionHitpointsReplacer;
+  Result[11] := GetMassReplacer;
+  Result[12] := GetVolumeReplacer;
 end;
 
 end.

@@ -61,7 +61,7 @@ end;
 function GetCounterMeasureDropperPlaceholderReplacers: TPlaceholderReplacerArray;
 begin
   Result := nil;
-  SetLength(Result, 11);
+  SetLength(Result, 12);
 
   Result[0].Placeholder := '$refireRate';
   Result[0].Replacer := @RefireRateReplacer;
@@ -84,10 +84,11 @@ begin
   Result[6].Placeholder := '$refillDelay';
   Result[6].Replacer := @RefillDelayReplacer;
 
-  Result[7] := GetHitpointsReplacer;
-  Result[8] := GetPowerUsageReplacer;
-  Result[9] := GetMassReplacer;
-  Result[10] := GetVolumeReplacer;
+  Result[7] := GetHitpointsReplacer;    
+  Result[8] := GetExplosionHitpointsReplacer;
+  Result[9] := GetPowerUsageReplacer;
+  Result[10] := GetMassReplacer;
+  Result[11] := GetVolumeReplacer;
 end;
 
 end.

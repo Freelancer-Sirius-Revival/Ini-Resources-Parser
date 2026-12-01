@@ -30,15 +30,16 @@ end;
 function GetThrusterPlaceholderReplacers: TPlaceholderReplacerArray;
 begin
   Result := nil;
-  SetLength(Result, 5);
+  SetLength(Result, 6);
 
   Result[0].Placeholder := '$speed';
   Result[0].Replacer := @ForceReplacer;
 
   Result[1] := GetPowerUsageReplacer;
-  Result[2] := GetHitpointsReplacer;
-  Result[3] := GetMassReplacer;
-  Result[4] := GetVolumeReplacer;
+  Result[2] := GetHitpointsReplacer;  
+  Result[3] := GetExplosionHitpointsReplacer;
+  Result[4] := GetMassReplacer;
+  Result[5] := GetVolumeReplacer;
 end;
 
 end.

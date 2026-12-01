@@ -205,7 +205,7 @@ end;
 function GetGunPlaceholderReplacers: TPlaceholderReplacerArray;
 begin
   Result := nil;
-  SetLength(Result, 23);
+  SetLength(Result, 24);
 
   Result[0].Placeholder := '$classLong';
   Result[0].Replacer := @LongClassReplacer;
@@ -264,10 +264,11 @@ begin
   Result[18].Placeholder := '$ammoLimit';
   Result[18].Replacer := @AmmoLimitReplacer;
 
-  Result[19] := GetHitpointsReplacer;
-  Result[20] := GetPowerUsageReplacer;
-  Result[21] := GetMassReplacer;
-  Result[22] := GetVolumeReplacer;
+  Result[19] := GetHitpointsReplacer;     
+  Result[20] := GetExplosionHitpointsReplacer;
+  Result[21] := GetPowerUsageReplacer;
+  Result[22] := GetMassReplacer;
+  Result[23] := GetVolumeReplacer;
 end;
 
 end.

@@ -86,7 +86,7 @@ end;
 function GetMineDropperPlaceholderReplacers: TPlaceholderReplacerArray;
 begin
   Result := nil;
-  SetLength(Result, 16);
+  SetLength(Result, 17);
 
   Result[0].Placeholder := '$topSpeed';
   Result[0].Replacer := @TopSpeedReplacer;
@@ -124,10 +124,11 @@ begin
   Result[11].Placeholder := '$ammoLimit';
   Result[11].Replacer := @AmmoLimitReplacer;
 
-  Result[12] := GetHitpointsReplacer;
-  Result[13] := GetPowerUsageReplacer;
-  Result[14] := GetMassReplacer;
-  Result[15] := GetVolumeReplacer;
+  Result[12] := GetHitpointsReplacer;  
+  Result[13] := GetExplosionHitpointsReplacer;
+  Result[14] := GetPowerUsageReplacer;
+  Result[15] := GetMassReplacer;
+  Result[16] := GetVolumeReplacer;
 end;
 
 end.

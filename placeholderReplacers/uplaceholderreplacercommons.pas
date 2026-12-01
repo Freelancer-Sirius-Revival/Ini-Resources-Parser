@@ -21,11 +21,13 @@ function ParseFloatStringToNumberString(const Val: String): String;
 function GetMassReplacer: TPlaceholderReplacer;
 function GetVolumeReplacer: TPlaceholderReplacer;
 function GetHitpointsReplacer: TPlaceholderReplacer;
+function GetExplosionHitpointsReplacer: TPlaceholderReplacer;
 function GetPowerUsageReplacer: TPlaceholderReplacer;
 
 implementation
 
 uses
+  Math,
   UBlockParsing;
 
 function ParseFloatStringToNumberString(const Val: String): String;
@@ -68,6 +70,30 @@ function GetHitpointsReplacer: TPlaceholderReplacer;
 begin
   Result.Placeholder := '$hitpoints';
   Result.Replacer := @HitpointsReplacer;
+end;
+
+function ExplosionHitpointsReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
+var
+  HitPts: Single;
+  ExplResistance: Single;
+begin
+  Result := FindKeyValue(FileStrings, BlockBeginLineNumber, BlockEndLineNumber, 'hit_pts');
+  if TryStrToFloat(Result, HitPts) and TryStrToFloat(FindKeyValue(FileStrings, BlockBeginLineNumber, BlockEndLineNumber, 'explosion_resistance'), ExplResistance) then
+  begin
+    if ExplResistance <> 0 then
+    begin
+      // Ceil to make sure we never get a zero value, as this would be misleading to the player.
+      Result := Single(Ceil(HitPts / ExplResistance)).ToString(TFloatFormat.ffNumber, 0, 0);
+    end
+    else
+      Result := 'Immune';
+  end;
+end;
+
+function GetExplosionHitpointsReplacer: TPlaceholderReplacer;
+begin
+  Result.Placeholder := '$explosionHitpoints';
+  Result.Replacer := @ExplosionHitpointsReplacer;
 end;
 
 function PowerUsageReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;

@@ -94,7 +94,7 @@ end;
 function GetShipPlaceholderReplacers: TPlaceholderReplacerArray;
 begin
   Result := nil;
-  SetLength(Result, 5);
+  SetLength(Result, 6);
 
   Result[0].Placeholder := '$cargoSpace';
   Result[0].Replacer := @CargoSpaceReplacer;
@@ -136,7 +136,8 @@ begin
   //Result[5].Replacer := @EnginesReplacer;
 
   Result[3] := GetMassReplacer;
-  Result[4] := GetHitpointsReplacer;
+  Result[4] := GetHitpointsReplacer;  
+  Result[5] := GetExplosionHitpointsReplacer;
 end;
 
 end.
