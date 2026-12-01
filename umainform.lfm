@@ -1,13 +1,14 @@
 object MainForm: TMainForm
-  Left = 2170
+  Left = 400
   Height = 240
   Top = 250
   Width = 320
   Caption = 'Resources Parser'
   ClientHeight = 240
   ClientWidth = 320
+  Position = poDefault
+  LCLVersion = '4.6.0.0'
   OnCreate = FormCreate
-  LCLVersion = '3.4.0.0'
   object WarningsListBox: TListBox
     Left = 0
     Height = 240
