@@ -91,6 +91,11 @@ begin
   Entry^.SequentialResourcesFirstIndex := SequentialResourcesFirstIndex;
 end;
 
+function IsPlaceholderID(const ID: Uint32): Boolean;
+begin
+  Result := (ID = 0) or (ID = 999);
+end;
+
 type
   TUint32ResourceTypeMap = specialize THashMap<Uint32, TResourceType>;
 
@@ -138,7 +143,7 @@ begin
   // Collect all already existing IDs
   ExistingIdsWithType := TUint32ResourceTypeMap.Create;
   for Index := 0 to High(Resources) do
-    if Resources[Index].Id <> 0 then
+    if not IsPlaceholderID(Resources[Index].Id) then
     begin
       try
         ExistingIdsWithType.Add(Resources[Index].Id, Resources[Index].ResourceType);
@@ -148,7 +153,7 @@ begin
     end;
 
   for Index := 0 to High(Resources) do
-    if ((Resources[Index].ResourceType = TResourceType.StringType) and (Resources[Index].Id = 0)) then
+    if (Resources[Index].ResourceType = TResourceType.StringType) and IsPlaceholderID(Resources[Index].Id) then
     begin
       for SameResourceCount := 0 to High(Resources) - Index do
         if (Resources[Index].FileStrings <> Resources[Index + SameResourceCount].FileStrings) or (Resources[Index].FileStringsLineNumber <> Resources[Index + SameResourceCount].FileStringsLineNumber) then
@@ -185,7 +190,7 @@ begin
     end;
 
   for Index := 0 to High(Resources) do
-    if (Resources[Index].ResourceType = TResourceType.HtmlType) and (Resources[Index].Id = 0) then
+    if (Resources[Index].ResourceType = TResourceType.HtmlType) and IsPlaceholderID(Resources[Index].Id) then
     begin
       Resources[Index].Id := FindNextFreeIdForResourceType(ExistingIdsWithType, IdOffset, Resources[Index].ResourceType);
       ExistingIdsWithType.Add(Resources[Index].Id, Resources[Index].ResourceType);
@@ -450,7 +455,7 @@ begin
         Resources[AddedFileResourceIndex].SequentialResourcesFirstIndex := AddedFileResourceIndex;
       end;
       // Only increment if the currently found ID is actually already known. This is important for resources with ranges (e.g. faction pilot names).
-      if ExistingId <> 0 then
+      if not IsPlaceholderID(ExistingId) then
         ExistingId := ExistingId + 1;
       ResourceContent.Clear;
       FoundResourceType := TResourceType.NoType;

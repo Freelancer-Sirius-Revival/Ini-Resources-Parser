@@ -265,6 +265,11 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="UShipPlaceholders"/>
       </Unit>
+      <Unit>
+        <Filename Value="uresourceparsing.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="UResourceParsing"/>
+      </Unit>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
