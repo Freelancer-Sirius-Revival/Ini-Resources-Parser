@@ -35,12 +35,12 @@ begin
   end;
 end;
 
-function ShortClassReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
+function ShortClassReplacer(const FLDataPath: String; const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 begin
   Result := GetEngineClassHandle(FindKeyValue(FileStrings, BlockBeginLineNumber, BlockEndLineNumber, 'hp_type'));
 end;
 
-function LongClassReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
+function LongClassReplacer(const FLDataPath: String; const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 begin
   case FindKeyValue(FileStrings, BlockBeginLineNumber, BlockEndLineNumber, 'hp_type') of
     'hp_fighter_engine_special_1': Result := 'Light';
@@ -58,7 +58,7 @@ begin
   end;
 end;
 
-function SpeedReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
+function SpeedReplacer(const FLDataPath: String; const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 var
   Force: String;
   Drag: String;
@@ -72,7 +72,7 @@ begin
     Result := ParseFloatStringToNumberString((ParsedForce / ParsedDrag).ToString);
 end;
 
-function ReverseSpeedReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
+function ReverseSpeedReplacer(const FLDataPath: String; const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 var
   Force: String;
   Drag: String;
@@ -89,17 +89,17 @@ begin
     Result := ParseFloatStringToNumberString(((ParsedForce / ParsedDrag) * ParsedReverseFraction).ToString);
 end;
 
-function CruiseSpeedReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
+function CruiseSpeedReplacer(const FLDataPath: String; const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 begin
   Result := ParseFloatStringToNumberString(FindKeyValue(FileStrings, BlockBeginLineNumber, BlockEndLineNumber, 'cruise_speed'));
 end;
 
-function CruiseChargeTimeReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
+function CruiseChargeTimeReplacer(const FLDataPath: String; const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 begin
   Result := ParseFloatStringToNumberString(FindKeyValue(FileStrings, BlockBeginLineNumber, BlockEndLineNumber, 'cruise_charge_time'));
 end;
 
-function CruisePowerUsageReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
+function CruisePowerUsageReplacer(const FLDataPath: String; const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 begin
   Result := ParseFloatStringToNumberString(FindKeyValue(FileStrings, BlockBeginLineNumber, BlockEndLineNumber, 'cruise_power_usage'));
 end;

@@ -50,6 +50,7 @@ type
 
 var
   Resources: TFileResourceLinkArray = nil;
+  FreelancerIni: TFileStrings = (FileName: ''; Strings: nil);
   InfocardMap: TFileStrings = (FileName: ''; Strings: nil);
   KnowledgeMap: TFileStrings = (FileName: ''; Strings: nil);
   Log: TStrings = nil;
@@ -271,11 +272,11 @@ begin
             AppendLog(FileStrings, FileStringsLineNumber, 'Not matching resources count. Allowed: Three pilot rank names.');
         end;
         'know':
-        begin   
+        begin
           if Length(Resources) <> 2 then
             AppendLog(FileStrings, FileStringsLineNumber, 'Not matching resources count. Allowed: First for the general text before accepting to buy the knowledge. Second for the additional text to be displayed upon buying the knowledge.');
         end;
-        else               
+        else
           if Length(Resources) <> 1 then
             AppendLog(FileStrings, FileStringsLineNumber, 'Not matching resources count. Must be exactly one.');
       end;
@@ -334,7 +335,7 @@ begin
               Line := Line + ',' + ValueParts[ValueIndex];
             Line := Line + Commentary;
           end;
-        end;         
+        end;
         'act_leavemsn':
         begin
           ValueParts := LineParts[1].Split(';')[0].Split(',');
@@ -346,7 +347,7 @@ begin
           ValueParts := LineParts[1].Split(';')[0].Split(',');
           if (Length(ValueParts) > 2) and (Length(Resources) > 1) then
           begin
-            Line := LineParts[0] + '=' + ValueParts[0] + ', ' + ValueParts[1] + ', ' + UIntToStr(Resources[0].Id) + ', ' + UIntToStr(Resources[1].Id);    
+            Line := LineParts[0] + '=' + ValueParts[0] + ', ' + ValueParts[1] + ', ' + UIntToStr(Resources[0].Id) + ', ' + UIntToStr(Resources[1].Id);
             for ValueIndex := 4 to High(ValueParts) do
               Line := Line + ',' + ValueParts[ValueIndex];
             Line := Line + Commentary;
@@ -821,6 +822,39 @@ begin
   GameExplorationEntities.Free;
 end;
 
+function GetDataPath: String;
+var
+  Line: String;
+  StrArr: TStringArray;
+  Component: String;
+begin
+  Result := '';
+  if not Assigned(FreelancerIni.Strings) or FreelancerIni.FileName.IsEmpty then
+    Exit;
+
+  for Line in FreelancerIni.Strings do
+  begin
+    if Line.Trim.ToLower.StartsWith('data path') then
+    begin
+      StrArr := Line.Split('=');
+      if Length(StrArr) = 2 then
+      begin
+        StrArr := StrArr[1].Trim.Split(['/', '\']);
+        Result := String(ExtractFilePath(FreelancerIni.FileName)).Trim(['/', '\']);
+        for Component in StrArr do
+          if not Component.IsEmpty then
+          begin
+            if Component = '..' then
+              Result := String(ExtractFilePath(Result)).Trim(['/', '\'])
+            else
+              Result += DirectorySeparator + Component;
+          end;
+      end;
+    end;
+  end;
+  Result := Result.Trim(['/', '\']) + DirectorySeparator;
+end;
+
 function LoadAllValidIniFiles(const DirectoryPath: String; const IdOffset: Uint32): TFileStringsArray;
 var
   FilePaths: TStringList;
@@ -838,6 +872,13 @@ begin
     // Ignore BINI files.
     if (IniFile.Count > 0) and not IniFile.Strings[0].StartsWith('BINI') then
     begin
+      if FilePaths[Index].ToLower.EndsWith('freelancer.ini') then
+      begin
+        FreelancerIni.FileName := FilePaths[Index];
+        FreelancerIni.Strings := IniFile;
+        Continue;
+      end;
+
       if FilePaths[Index].ToLower.EndsWith('infocardmap.ini') then
       begin
         ClearInfocardMapOfNonVanillaEntries(IniFile, IdOffset);
@@ -879,56 +920,72 @@ var
   Index: ValSInt;
   FrcStrings: TStringList;
   FileResourceLink: TFileResourceLink;
+  FLDataPath: String;
 begin
   Log := GuiLog;
   AppendLog('Reading .ini files in ' + DirectoryPath);
   IniFilesStrings := LoadAllValidIniFiles(DirectoryPath, IdOffset);
+  try
+    FLDataPath := GetDataPath;
+    if FLDataPath.IsEmpty then
+    begin
+      AppendLog('Freelancer.ini DATA PATH not found. Aborting!');
+      Exit;
+    end;
 
-  for Index := 0 to High(IniFilesStrings) do
-    FindResources(@IniFilesStrings[Index]);
+    for Index := 0 to High(IniFilesStrings) do
+      FindResources(@IniFilesStrings[Index]);
 
-  AppendLog('Creating IDs from ' + IntToStr(Length(Resources)) + ' resource blocks...');
-  LinkResourcesWithIds(Resources, IdOffset);
+    AppendLog('Creating IDs from ' + IntToStr(Length(Resources)) + ' resource blocks...');
+    LinkResourcesWithIds(Resources, IdOffset);
 
-  AppendLog('Writing IDs into .ini files...');
-  ApplyIdsToFiles(Resources);
+    AppendLog('Writing IDs into .ini files...');
+    ApplyIdsToFiles(Resources);
 
-  for FileResourceLink in Resources do
-    if (FileResourceLink.ResourceType = TResourceType.StringType) or (FileResourceLink.ResourceType = TResourceType.HtmlType) then
-      ReplaceResourcePlaceholders(FileResourceLink.FileStrings^.Strings, FileResourceLink.FileStringsLineNumber, FileResourceLink.Resource);
+    for FileResourceLink in Resources do
+      if (FileResourceLink.ResourceType = TResourceType.StringType) or (FileResourceLink.ResourceType = TResourceType.HtmlType) then
+        ReplaceResourcePlaceholders(FLDataPath, FileResourceLink.FileStrings^.Strings, FileResourceLink.FileStringsLineNumber, FileResourceLink.Resource);
 
-  AppendLog('Saving all modified .ini files...');
-  SaveAllFiles(IniFilesStrings);
-  if Assigned(InfocardMap.Strings) then
-  begin
-    AppendLog('Saving modified infocardmap.ini file...');
-    InfocardMap.Strings.SaveToFile(InfocardMap.FileName);
-    InfocardMap.Strings.Free;
+    AppendLog('Saving all modified .ini files...');
+    SaveAllFiles(IniFilesStrings);
+    if Assigned(InfocardMap.Strings) then
+    begin
+      AppendLog('Saving modified infocardmap.ini file...');
+      InfocardMap.Strings.SaveToFile(InfocardMap.FileName);
+    end;
+    if Assigned(KnowledgeMap.Strings) then
+    begin
+      BuildKnowledgeMap(IniFilesStrings, IdOffset);
+      AppendLog('Saving modified knowledgemap.ini file...');
+      KnowledgeMap.Strings.SaveToFile(KnowledgeMap.FileName);
+    end;
+
+    AppendLog('Saving "' + OutputFileName + '"...');
+    FrcStrings := CreateFrcStrings(Resources);
+    FrcStrings.WriteBOM := True;
+    FrcStrings.SaveToFile(OutputFileName, TEncoding.Unicode);
+    FrcStrings.Free;
+
+    for FileResourceLink in Resources do
+      FileResourceLink.Resource.Free;
+    SetLength(Resources, 0);
+
+    AppendLog('Done!');
+  finally                                    
+    if Assigned(FreelancerIni.Strings) then
+    begin
+      FreelancerIni.FileName := '';
+      FreeAndNil(FreelancerIni.Strings);
+    end;
+    if Assigned(InfocardMap.Strings) then
+      FreeAndNil(InfocardMap.Strings);
+    if Assigned(KnowledgeMap.Strings) then    
+      FreeAndNil(KnowledgeMap.Strings);
+    FreeAllLoadedIniFiles(IniFilesStrings);
+    SetLength(IniFilesStrings, 0);
+    Log.SaveToFile('log.txt');
+    Log := nil;
   end;
-  if Assigned(KnowledgeMap.Strings) then
-  begin
-    BuildKnowledgeMap(IniFilesStrings, IdOffset);
-    AppendLog('Saving modified knowledgemap.ini file...');
-    KnowledgeMap.Strings.SaveToFile(KnowledgeMap.FileName);
-    KnowledgeMap.Strings.Free;
-  end;
-
-  AppendLog('Saving "' + OutputFileName + '"...');
-  FrcStrings := CreateFrcStrings(Resources);
-  FrcStrings.WriteBOM := True;
-  FrcStrings.SaveToFile(OutputFileName, TEncoding.Unicode);
-  FrcStrings.Free;
-
-  for FileResourceLink in Resources do
-    FileResourceLink.Resource.Free;
-  SetLength(Resources, 0);
-
-  FreeAllLoadedIniFiles(IniFilesStrings);
-  SetLength(IniFilesStrings, 0);
-
-  AppendLog('Done!');
-  Log.SaveToFile('log.txt');
-  Log := nil;
 end;
 
 end.

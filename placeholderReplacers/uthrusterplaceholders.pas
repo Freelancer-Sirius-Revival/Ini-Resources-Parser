@@ -16,7 +16,7 @@ implementation
 uses
   UBlockParsing;
 
-function ForceReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
+function ForceReplacer(const FLDataPath: String; const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 var
   Force: String;
   ParsedForce: Single;

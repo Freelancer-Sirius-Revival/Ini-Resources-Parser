@@ -16,7 +16,7 @@ implementation
 uses
   UBlockParsing;
 
-function HitpointsScaleReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
+function HitpointsScaleReplacer(const FLDataPath: String; const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 var
   Scale: String;
   ParsedScale: Single;

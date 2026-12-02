@@ -16,7 +16,7 @@ implementation
 uses
   UBlockParsing;
 
-function DecayReplacer(const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
+function DecayReplacer(const FLDataPath: String; const FileStrings: TStrings; const BlockBeginLineNumber: ValSInt; const BlockEndLineNumber: ValSInt): String;
 var
   Hitpoints: String;
   Decay: String;

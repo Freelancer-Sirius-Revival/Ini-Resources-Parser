@@ -27,7 +27,7 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
-            <OtherUnitFiles Value="placeholderReplacers"/>
+            <OtherUnitFiles Value="placeholderReplacers;utf"/>
             <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
           </SearchPaths>
           <Parsing>
@@ -48,6 +48,7 @@
           </CodeGeneration>
           <Linking>
             <Debugging>
+              <DebugInfoType Value="dsDwarf3"/>
               <UseHeaptrc Value="True"/>
               <TrashVariables Value="True"/>
               <UseExternalDbgSyms Value="True"/>
@@ -68,7 +69,7 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
-            <OtherUnitFiles Value="placeholderReplacers"/>
+            <OtherUnitFiles Value="placeholderReplacers;utf"/>
             <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
           </SearchPaths>
           <CodeGeneration>
@@ -101,7 +102,7 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
-            <OtherUnitFiles Value="placeholderReplacers"/>
+            <OtherUnitFiles Value="placeholderReplacers;utf"/>
             <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
           </SearchPaths>
           <CodeGeneration>
@@ -135,6 +136,9 @@
       <FormatVersion Value="2"/>
     </RunParams>
     <RequiredPackages>
+      <Item>
+        <PackageName Value="FCL"/>
+      </Item>
       <Item>
         <PackageName Value="LazUtils"/>
       </Item>
@@ -270,6 +274,11 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="UResourceParsing"/>
       </Unit>
+      <Unit>
+        <Filename Value="utf\utfreader.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="UTFReader"/>
+      </Unit>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
@@ -279,7 +288,7 @@
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>
-      <OtherUnitFiles Value="placeholderReplacers"/>
+      <OtherUnitFiles Value="placeholderReplacers;utf"/>
       <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
     </SearchPaths>
     <Parsing>
